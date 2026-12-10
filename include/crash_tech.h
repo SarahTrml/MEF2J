@@ -5,43 +5,43 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Taille maximale d'une ligne lue dans le fichier CSV */
+// Taille max du buffer pour lire une ligne du CSV (256 caracteres suffisent largement)
 #define TAILLE_MAX_LIGNE 256
 
-/* Bornes des annees presentes dans les donnees (20 ans au total) */
+// Bornes des annees du sujet : de 2005 a 2024 inclus, ca fait 20 annees pile
 #define ANNEE_DEBUT 2005
 #define ANNEE_FIN 2024
 #define NB_ANNEES 20
 
-/* Nombre max d'accidents possibles sur une meme annee (sert pour le tableau marqueur) */
+// Taille du tableau marqueur par annee (dans les gros fichiers les id montent vers 88 000, donc 100 000 passe large)
 #define MAX_ID_ACCIDENT 100000
 
-/* Contient les 9 informations d'une seule ligne du CSV (une victime) */
+// Structure qui represente UNE ligne du CSV, donc les infos d'une seule victime
 typedef struct {
     int annee;
-    char id_accident[16];   /* Garde en texte car il y a des zeros devant (ex: 00000001) */
-    char id_vehicule[16];   /* Garde en texte car il peut y avoir des lettres (ex: A01) */
+    char id_accident[16];   // En texte (char[]) et pas en int pour garder les zeros au debut (ex: "00000001")
+    char id_vehicule[16];   // En texte aussi car il y a des lettres melangees aux chiffres (ex: "A01")
     int emplacement;
     int type_usager;
-    int gravite;            /* 1 = indemne, 2 = tue, 3 = blesse grave, 4 = blesse leger */
+    int gravite;            // Code gravite : 1 = indemne, 2 = tue, 3 = blesse grave, 4 = blesse leger
     int genre;
     int annee_naissance;
     int motif_trajet;
 } LigneAccident;
 
-/* Contient tous les compteurs d'une seule annee pour le mode YEAR_DATA */
+// Structure qui stocke toutes les stats accumulees pour UNE annee (mode YEAR_DATA)
 typedef struct {
-    int total_accidents;          /* Compte chaque accident une seule fois */
+    int total_accidents;          // Compteur d'accidents uniques (on ne veut pas compter 2 fois le meme accident)
     int indemnes;
     int tues;
     int blesses_graves;
     int blesses_legers;
-    unsigned char *accidents_vus; /* Tableau de 0 et de 1 : passe a 1 des qu'un accident est deja compte */
+    unsigned char *accidents_vus; // Tableau dynamique de 0 et de 1 : case i = 1 si l'accident i a deja ete compte
 } StatsAnnee;
 
-/* Fonctions partagees entre les fichiers .c */
+// Prototypes des fonctions partagees entre nos fichiers .c
+// const devant ligne = la fonction lit la chaine sans avoir le droit de la modifier
 int decouper_ligne_csv(const char *ligne, LigneAccident *donnees);
-// const veut dire que la fonction a le droit de lire ce texte mais pas de le modifier
 void executer_mode_annee(FILE *fichier);
 
 #endif
