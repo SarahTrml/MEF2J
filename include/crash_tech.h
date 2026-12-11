@@ -39,9 +39,17 @@ typedef struct {
     unsigned char *accidents_vus; // Tableau dynamique de 0 et de 1 : case i = 1 si l'accident i a deja ete compte
 } StatsAnnee;
 
+// Represente un wagon de la liste chainee pour le mode AGE_DATA (1 maillon = 1 age precis)
+typedef struct MaillonAge {
+    int age;                    // Age de la victime au moment de l'accident (annee - annee_naissance)
+    int compteurs[4][3];        // Mini-tableau 2D : [type_usager (1..3)][genre (1..2)]
+    struct MaillonAge *suivant; // Pointeur vers le wagon de l'age suivant (ou NULL si fin de liste)
+} MaillonAge;
+
 // Prototypes des fonctions partagees entre nos fichiers .c
 // const devant ligne = la fonction lit la chaine sans avoir le droit de la modifier
 int decouper_ligne_csv(const char *ligne, LigneAccident *donnees);
 void executer_mode_annee(FILE *fichier);
+void executer_mode_age(FILE *fichier);
 
 #endif
