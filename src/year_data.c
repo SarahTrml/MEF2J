@@ -25,7 +25,6 @@ void executer_mode_annee(FILE *fichier) {
         int idx = donnees.annee - ANNEE_DEBUT;
         int num_acc = atoi(donnees.id_accident);
 
-        // un meme accident revient sur plusieurs lignes (1 ligne = 1 victime)
         if (num_acc > 0 && num_acc < MAX_ID_ACCIDENT && stats[idx].accidents_vus[num_acc] == 0) {
             stats[idx].accidents_vus[num_acc] = 1;
             stats[idx].total_accidents++;
@@ -43,26 +42,24 @@ void executer_mode_annee(FILE *fichier) {
     }
 
     int annee_choisie = -1;
-    while (annee_choisie != 0) {
-        printf("\nAnnee (2005-2024, 0 pour quitter) : ");
-        if (scanf("%d", &annee_choisie) != 1) {
-            break;
-        }
-
+    while (lire_entier("\nAnnee (2005-2024, 0 pour quitter) : ", 0, ANNEE_FIN, &annee_choisie)) {
         if (annee_choisie == 0) {
             break;
         }
-        if (annee_choisie >= ANNEE_DEBUT && annee_choisie <= ANNEE_FIN) {
-            int idx = annee_choisie - ANNEE_DEBUT;
-            printf("\nAnnee %d\n", annee_choisie);
-            printf("Accidents      : %d\n", stats[idx].total_accidents);
-            printf("Indemnes       : %d\n", stats[idx].indemnes);
-            printf("Tues           : %d\n", stats[idx].tues);
-            printf("Blesses graves : %d\n", stats[idx].blesses_graves);
-            printf("Blesses legers : %d\n", stats[idx].blesses_legers);
-        } else {
+        if (annee_choisie < ANNEE_DEBUT) {
             printf("Annee hors bornes (2005 a 2024).\n");
+            continue;
         }
+
+        int idx = annee_choisie - ANNEE_DEBUT;
+
+        printf("\n          Bilan %d          \n", annee_choisie);
+        printf("          __________          \n\n");
+        printf("  Accidents uniques : %8d\n", stats[idx].total_accidents);
+        printf("  Indemnes          : %8d\n", stats[idx].indemnes);
+        printf("  Tues              : %8d\n", stats[idx].tues);
+        printf("  Blesses graves    : %8d\n", stats[idx].blesses_graves);
+        printf("  Blesses legers    : %8d\n", stats[idx].blesses_legers);
     }
 
     for (int i = 0; i < NB_ANNEES; i++) {

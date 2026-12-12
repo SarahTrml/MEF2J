@@ -5,7 +5,6 @@ MaillonAge *ajouter_victime_age(MaillonAge *tete, int age, int type_usager, int 
         return tete;
     }
 
-    // insertion en tete si liste vide ou age plus petit
     if (tete == NULL || age < tete->age) {
         MaillonAge *nouveau = calloc(1, sizeof(MaillonAge));
         if (nouveau == NULL) {
@@ -65,7 +64,8 @@ void afficher_pyramide_ages(MaillonAge *tete, int filtre_type, int filtre_genre)
         return;
     }
 
-    printf("\nPyramide des ages (total : %ld)\n", total);
+    printf("\n       Pyramide des ages (total : %ld)       \n", total);
+    printf("       _________________________________       \n\n");
     for (MaillonAge *c = tete; c != NULL; c = c->suivant) {
         int nb = compter_victimes_maillon(c, filtre_type, filtre_genre);
         if (nb == 0) {
@@ -73,9 +73,9 @@ void afficher_pyramide_ages(MaillonAge *tete, int filtre_type, int filtre_genre)
         }
 
         double pct = ((double)nb / total) * 100.0;
-        int nb_dieses = (int)(pct * 2.0); // 1 '#' par tranche de 0.5 %
+        int nb_dieses = (int)(pct * 2.0);
 
-        printf("%3d ans : %5.2f %% | ", c->age, pct);
+        printf("  %3d ans : %5.2f %% ", c->age, pct);
         for (int i = 0; i < nb_dieses; i++) {
             putchar('#');
         }
@@ -111,26 +111,25 @@ void executer_mode_age(FILE *fichier) {
         int f_type = 0;
         int f_genre = 0;
 
-        printf("\nMenu AGE_DATA\n");
-        printf("1. Filtrer par type d'usager\n");
-        printf("2. Filtrer par genre\n");
-        printf("3. Filtrer par type et genre\n");
-        printf("4. Tout afficher\n");
-        printf("0. Quitter\n");
-        printf("Choix : ");
-        if (scanf("%d", &choix) != 1 || choix == 0) {
+        printf("\n        Menu AGE_DATA        \n");
+        printf("        _____________        \n\n");
+        printf("  1. Filtrer par type d'usager\n");
+        printf("  2. Filtrer par genre\n");
+        printf("  3. Filtrer par type et genre\n");
+        printf("  4. Tout afficher\n");
+        printf("  0. Quitter\n\n");
+
+        if (!lire_entier("Choix : ", 0, 4, &choix) || choix == 0) {
             break;
         }
 
         if (choix == 1 || choix == 3) {
-            printf("Type (1=Conducteur, 2=Passager, 3=Pieton) : ");
-            if (scanf("%d", &f_type) != 1) {
+            if (!lire_entier("Type (1=Conducteur, 2=Passager, 3=Pieton) : ", 1, 3, &f_type)) {
                 break;
             }
         }
         if (choix == 2 || choix == 3) {
-            printf("Genre (1=Homme, 2=Femme) : ");
-            if (scanf("%d", &f_genre) != 1) {
+            if (!lire_entier("Genre (1=Homme, 2=Femme) : ", 1, 2, &f_genre)) {
                 break;
             }
         }

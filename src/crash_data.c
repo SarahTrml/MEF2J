@@ -19,7 +19,6 @@ static NoeudAccident *rotation_droite(NoeudAccident *y) {
     x->droit = y;
     y->gauche = milieu;
 
-    // y passe sous x donc on met y a jour en premier
     maj_hauteur(y);
     maj_hauteur(x);
     return x;
@@ -160,16 +159,18 @@ static const char *texte_gravite(int code) {
 }
 
 static void afficher_accident(NoeudAccident *acc) {
-    printf("\nAccident %s\n", acc->cle);
+    printf("\n        Accident %s        \n", acc->cle);
+    printf("        ____________________        \n\n");
     for (MaillonVehicule *v = acc->vehicules; v != NULL; v = v->suivant) {
-        printf("Vehicule %s | Trajet : %s\n", v->id_vehicule, texte_motif(v->motif_trajet));
+        printf("  Vehicule %s - Trajet : %s\n", v->id_vehicule, texte_motif(v->motif_trajet));
         for (MaillonVictime *vic = v->victimes; vic != NULL; vic = vic->suivant) {
-            printf("  - %s | %s | %d ans | Gravite : %s\n",
+            printf("    %s, %s, %d ans, %s\n",
                    texte_type(vic->type_usager),
                    texte_genre(vic->genre),
                    vic->age,
                    texte_gravite(vic->gravite));
         }
+        putchar('\n');
     }
 }
 
@@ -213,12 +214,10 @@ void executer_mode_crash(FILE *fichier) {
         int annee = 0;
         char id_acc[16];
 
-        printf("\nAnnee (%d-%d) : ", ANNEE_DEBUT, ANNEE_FIN);
-        if (scanf("%d", &annee) != 1) {
+        if (!lire_entier("\nAnnee (2005-2024) : ", ANNEE_DEBUT, ANNEE_FIN, &annee)) {
             break;
         }
-        printf("collision_id (ex: 00000001) : ");
-        if (scanf("%15s", id_acc) != 1) {
+        if (!lire_texte("collision_id (ex: 00000001) : ", id_acc, sizeof(id_acc))) {
             break;
         }
 
@@ -230,8 +229,7 @@ void executer_mode_crash(FILE *fichier) {
             afficher_accident(trouve);
         }
 
-        printf("\nAutre recherche ? (1 = oui, 0 = non) : ");
-        if (scanf("%d", &continuer) != 1) {
+        if (!lire_entier("\nAutre recherche ? (1 = oui, 0 = non) : ", 0, 1, &continuer)) {
             break;
         }
     }
