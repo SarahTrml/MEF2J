@@ -1,5 +1,6 @@
 #include "crash_tech.h"
 
+// calcule les stat par annee dans un tableau statique + affiche menu
 void executer_mode_annee(FILE *fichier) {
     StatsAnnee stats[NB_ANNEES] = {0};
 
@@ -25,7 +26,8 @@ void executer_mode_annee(FILE *fichier) {
         int idx = donnees.annee - ANNEE_DEBUT;
         int num_acc = atoi(donnees.id_accident);
 
-        if (num_acc > 0 && num_acc < MAX_ID_ACCIDENT && stats[idx].accidents_vus[num_acc] == 0) {
+        // un meme acc revient sur plusieurs lignes 
+        if (num_acc >= 0 && num_acc < MAX_ID_ACCIDENT && stats[idx].accidents_vus[num_acc] == 0) {
             stats[idx].accidents_vus[num_acc] = 1;
             stats[idx].total_accidents++;
         }
