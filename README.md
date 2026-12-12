@@ -5,6 +5,7 @@ Analyse des accidents de la route en France (2005-2024) en C.
 ## Compilation
 
 make
+
 make clean
 
 ## Execution
