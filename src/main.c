@@ -1,5 +1,6 @@
 #include "crash_tech.h"
 
+// verifie les arguments + ouvre le CSV + lance le bon mode
 int main(int argc, char *argv[]) {
     if (argc != 3) {
         fprintf(stderr, "Usage : %s <YEAR_DATA | AGE_DATA | CRASH_DATA> <fichier.csv>\n", argv[0]);
@@ -13,7 +14,7 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    // on saute la ligne d'en-tete
+    // on saute la ligne
     char ligne[TAILLE_MAX_LIGNE];
     if (fgets(ligne, TAILLE_MAX_LIGNE, fichier) == NULL) {
         fprintf(stderr, "Erreur : fichier vide.\n");
