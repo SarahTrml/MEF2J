@@ -14,17 +14,17 @@
 // structure pour stocker une ligne du CSV
 typedef struct {
     int annee;
-    char id_accident[16]; // garde les zeros en tete
-    char id_vehicule[16]; // contient des lettres (ex: A01)
+    char id_accident[16]; 
+    char id_vehicule[16];
     int emplacement;
     int type_usager;
-    int gravite;          // 1 indemne, 2 tue, 3 blesse grave, 4 blesse leger
+    int gravite;       
     int genre;
     int annee_naissance;
     int motif_trajet;
 } LigneAccident;
 
-// statistiques d'une annee pour YEAR_DATA
+// stat d'une annee pour YEAR_DATA
 typedef struct {
     int total_accidents;
     int indemnes;
