@@ -1,5 +1,11 @@
-# Auto detect text files and perform LF normalization
+# Normalisation des fins de ligne
 * text=auto
+# Fichiers de donnees CSV
 data/
 *.csv
+# Fichiers generes a la compilation et archives temporaires
+*.o
+src/*.o
 crashTech
+tout_mon_code.txt
+*.zip
