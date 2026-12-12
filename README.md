@@ -17,7 +17,7 @@ Le programme lit un fichier CSV séparé par `;` (dont la première ligne d'en-t
 3. `id_vehicule` : identifiant du véhicule (`char[16]`, lettres acceptées).
 4. `emplacement`, `type_usager`, `gravite`, `genre`, `annee_naissance` et `motif_trajet`.
 
-**Attention aux doublons de lignes :** Un même accident apparaît sur plusieurs lignes du fichier (une ligne par victime). Dans `YEAR_DATA`, un tableau marqueur `accidents_vus` (taille `MAX_ID_ACCIDENT` = `100000`) garantit que chaque accident n'est compté qu'une seule fois par année !
+**Attention aux doublons de lignes :** Un même accident apparaît sur plusieurs lignes du fichier (une ligne par victime). Dans `YEAR_DATA`, un tableau marqueur `accidents_vus` (taille `MAX_ID_ACCIDENT` = `150000`) garantit que chaque accident n'est compté qu'une seule fois par année !
 
 ## Fonctionnalités implémentées
 
