@@ -1,10 +1,9 @@
 #include "crash_tech.h"
 
-// Gere tout le mode YEAR_DATA :
-// 1. Cree un tableau de 20 cases (une case par annee de 2005 a 2024)
-// 2. Lit le CSV ligne par ligne et remplit les stats de chaque annee sans compter 2 fois un meme accident
-// 3. Ouvre un menu en boucle pour afficher l'annee demandee par l'utilisateur
-// 4. Libere la memoire dynamique (free) avant de quitter
+//  Cree un tableau de 20 cases (une case par annee de 2005 a 2024)
+//  Lit le CSV ligne par ligne et remplit les stats de chaque annee sans compter 2 fois un meme accident
+//  Ouvre un menu en boucle pour afficher l'annee demandee par l'utilisateur
+//  Libere la memoire dynamique (free) avant de quitter
 void executer_mode_annee(FILE *fichier) {
 
     // Tableau statique de 20 structures StatsAnnee, toutes initialisees a 0 grace a {0}

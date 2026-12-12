@@ -34,7 +34,7 @@ int main(int argc, char *argv[]) {
     if (strcmp(mode, "YEAR_DATA") == 0) {
         executer_mode_annee(fichier);
     } else if (strcmp(mode, "AGE_DATA") == 0) {
-        printf("Mode AGE_DATA pas encore code.\n");
+        executer_mode_age(fichier);
     } else if (strcmp(mode, "CRASH_DATA") == 0) {
         printf("Mode CRASH_DATA pas encore code.\n");
     } else {
