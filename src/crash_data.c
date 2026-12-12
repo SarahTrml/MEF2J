@@ -1,37 +1,30 @@
 #include "crash_tech.h"
 
-// Renvoie la hauteur d'un noeud (0 si vide pour pas faire de segfault)
 static int hauteur_noeud(NoeudAccident *n) {
-    if (n == NULL) {
-        return 0;
-    }
-    return n->hauteur;
+    return (n == NULL) ? 0 : n->hauteur;
 }
 
 static int max_deux(int a, int b) {
     return (a > b) ? a : b;
 }
 
-// Recalcule la hauteur apres une insertion ou une rotation
 static void maj_hauteur(NoeudAccident *n) {
     n->hauteur = 1 + max_deux(hauteur_noeud(n->gauche), hauteur_noeud(n->droit));
 }
 
-// Rotation droite quand ca penche trop a gauche
 static NoeudAccident *rotation_droite(NoeudAccident *y) {
     NoeudAccident *x = y->gauche;
-    NoeudAccident *milieu = x->droit; // On garde ce sous-arbre de cote avant de deplacer
+    NoeudAccident *milieu = x->droit;
 
     x->droit = y;
     y->gauche = milieu;
 
-    // On met d'abord y a jour parce qu'il est passe en dessous de x
+    // y passe sous x donc on met y a jour en premier
     maj_hauteur(y);
     maj_hauteur(x);
     return x;
 }
 
-// Rotation gauche quand ca penche trop a droite
 static NoeudAccident *rotation_gauche(NoeudAccident *x) {
     NoeudAccident *y = x->droit;
     NoeudAccident *milieu = y->gauche;
@@ -44,14 +37,12 @@ static NoeudAccident *rotation_gauche(NoeudAccident *x) {
     return y;
 }
 
-// Range la victime dans la liste du bon vehicule de l'accident
 static void ajouter_victime_accident(NoeudAccident *acc, const LigneAccident *d) {
     MaillonVehicule *veh = acc->vehicules;
     while (veh != NULL && strcmp(veh->id_vehicule, d->id_vehicule) != 0) {
         veh = veh->suivant;
     }
 
-    // Si on voit ce vehicule pour la 1ere fois, on cree son maillon en tete
     if (veh == NULL) {
         veh = malloc(sizeof(MaillonVehicule));
         if (veh == NULL) {
@@ -67,7 +58,6 @@ static void ajouter_victime_accident(NoeudAccident *acc, const LigneAccident *d)
         veh->motif_trajet = (short)d->motif_trajet;
     }
 
-    // Ajout de la victime en tete de la liste du vehicule (pas besoin de trier ici)
     MaillonVictime *vic = malloc(sizeof(MaillonVictime));
     if (vic == NULL) {
         perror("Erreur malloc victime");
@@ -81,7 +71,6 @@ static void ajouter_victime_accident(NoeudAccident *acc, const LigneAccident *d)
     veh->victimes = vic;
 }
 
-// Insere la ligne dans l'AVL et reequilibre si la difference depasse 1
 static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const LigneAccident *d) {
     if (racine == NULL) {
         NoeudAccident *nouveau = malloc(sizeof(NoeudAccident));
@@ -104,7 +93,6 @@ static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const 
     } else if (cmp > 0) {
         racine->droit = inserer_avl(racine->droit, cle, d);
     } else {
-        // Meme accident deja present : on rajoute juste la ligne dedans
         ajouter_victime_accident(racine, d);
         return racine;
     }
@@ -112,7 +100,6 @@ static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const 
     maj_hauteur(racine);
     int equilibre = hauteur_noeud(racine->gauche) - hauteur_noeud(racine->droit);
 
-    // Les 4 cas de rotation AVL classiques
     if (equilibre > 1 && strcmp(cle, racine->gauche->cle) < 0) {
         return rotation_droite(racine);
     }
@@ -130,7 +117,6 @@ static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const 
     return racine;
 }
 
-// Recherche classique dans l'arbre avec la cle annee+id
 static NoeudAccident *chercher_avl(NoeudAccident *racine, const char *cle) {
     while (racine != NULL) {
         int cmp = strcmp(cle, racine->cle);
@@ -142,7 +128,6 @@ static NoeudAccident *chercher_avl(NoeudAccident *racine, const char *cle) {
     return NULL;
 }
 
-// Traduction des codes du CSV en texte pour l'affichage
 static const char *texte_motif(int code) {
     if (code == 1) return "Domicile - travail";
     if (code == 2) return "Domicile - ecole";
@@ -174,9 +159,8 @@ static const char *texte_gravite(int code) {
     return "Inconnue";
 }
 
-// Parcourt les vehicules de l'accident puis les victimes de chaque vehicule
 static void afficher_accident(NoeudAccident *acc) {
-    printf("\n=== Accident %s ===\n", acc->cle);
+    printf("\nAccident %s\n", acc->cle);
     for (MaillonVehicule *v = acc->vehicules; v != NULL; v = v->suivant) {
         printf("Vehicule %s | Trajet : %s\n", v->id_vehicule, texte_motif(v->motif_trajet));
         for (MaillonVictime *vic = v->victimes; vic != NULL; vic = vic->suivant) {
@@ -189,7 +173,6 @@ static void afficher_accident(NoeudAccident *acc) {
     }
 }
 
-// Libere d'abord les fils, puis les listes victimes/vehicules, et enfin le noeud
 static void liberer_avl(NoeudAccident *racine) {
     if (racine == NULL) {
         return;
@@ -201,7 +184,7 @@ static void liberer_avl(NoeudAccident *racine) {
     while (v != NULL) {
         MaillonVictime *vic = v->victimes;
         while (vic != NULL) {
-            MaillonVictime *vic_suiv = vic->suivant; // Sauvegarde avant free
+            MaillonVictime *vic_suiv = vic->suivant;
             free(vic);
             vic = vic_suiv;
         }
@@ -212,14 +195,12 @@ static void liberer_avl(NoeudAccident *racine) {
     free(racine);
 }
 
-// Point d'entree du mode CRASH_DATA
 void executer_mode_crash(FILE *fichier) {
     char ligne[TAILLE_MAX_LIGNE];
     char cle[24];
     LigneAccident d;
     NoeudAccident *racine = NULL;
 
-    // On colle l'annee et collision_id pour avoir une cle unique par accident
     while (fgets(ligne, TAILLE_MAX_LIGNE, fichier) != NULL) {
         if (decouper_ligne_csv(ligne, &d)) {
             snprintf(cle, sizeof(cle), "%d%s", d.annee, d.id_accident);
@@ -232,11 +213,11 @@ void executer_mode_crash(FILE *fichier) {
         int annee = 0;
         char id_acc[16];
 
-        printf("\nAnnee de l'accident (%d-%d) : ", ANNEE_DEBUT, ANNEE_FIN);
+        printf("\nAnnee (%d-%d) : ", ANNEE_DEBUT, ANNEE_FIN);
         if (scanf("%d", &annee) != 1) {
             break;
         }
-        printf("Identifiant collision_id (ex: 00000001) : ");
+        printf("collision_id (ex: 00000001) : ");
         if (scanf("%15s", id_acc) != 1) {
             break;
         }
@@ -249,7 +230,7 @@ void executer_mode_crash(FILE *fichier) {
             afficher_accident(trouve);
         }
 
-        printf("\nChercher un autre accident ? (1 = oui, 0 = non) : ");
+        printf("\nAutre recherche ? (1 = oui, 0 = non) : ");
         if (scanf("%d", &continuer) != 1) {
             break;
         }

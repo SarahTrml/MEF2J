@@ -1,90 +1,70 @@
 #include "crash_tech.h"
 
-//  Cree un tableau de 20 cases (une case par annee de 2005 a 2024)
-//  Lit le CSV ligne par ligne et remplit les stats de chaque annee sans compter 2 fois un meme accident
-//  Ouvre un menu en boucle pour afficher l'annee demandee par l'utilisateur
-//  Libere la memoire dynamique (free) avant de quitter
 void executer_mode_annee(FILE *fichier) {
+    StatsAnnee stats[NB_ANNEES] = {0};
 
-    // Tableau statique de 20 structures StatsAnnee, toutes initialisees a 0 grace a {0}
-    StatsAnnee stats[NB_ANNEES] = {0}; 
-
-    // Pour chacune des 20 annees, on alloue un tableau marqueur de 100 000 cases
     for (int i = 0; i < NB_ANNEES; i++) {
-        // calloc reserve la memoire ET met toutes les cases a 0 d'office (0 = accident pas encore vu)
-        stats[i].accidents_vus = calloc(MAX_ID_ACCIDENT, sizeof(unsigned char)); 
+        stats[i].accidents_vus = calloc(MAX_ID_ACCIDENT, sizeof(unsigned char));
         if (stats[i].accidents_vus == NULL) {
-            fprintf(stderr, "Erreur : memoire insuffisante.\n"); 
+            fprintf(stderr, "Erreur allocation memoire.\n");
             exit(EXIT_FAILURE);
         }
     }
 
-    // Buffer qui recoit le texte brut de chaque ligne lue + structure qui recoit les 9 valeurs decoupees
     char ligne[TAILLE_MAX_LIGNE];
     LigneAccident donnees;
 
-    // On lit le fichier ligne par ligne jusqu'a atteindre la fin (fgets renvoie NULL a la fin)
     while (fgets(ligne, TAILLE_MAX_LIGNE, fichier) != NULL) {
+        if (!decouper_ligne_csv(ligne, &donnees)) {
+            continue;
+        }
+        if (donnees.annee < ANNEE_DEBUT || donnees.annee > ANNEE_FIN) {
+            continue;
+        }
 
-        // On decoupe la ligne aux ';' : si ca renvoie 1, les 9 champs de 'donnees' sont bien remplis
-        if (decouper_ligne_csv(ligne, &donnees) == 1) {
-            
-            // Securite : on verifie que l'annee est bien comprise entre 2005 et 2024
-            if (donnees.annee >= ANNEE_DEBUT && donnees.annee <= ANNEE_FIN) {
+        int idx = donnees.annee - ANNEE_DEBUT;
+        int num_acc = atoi(donnees.id_accident);
 
-                // Calcul de l'indice dans le tableau stats : 2005 -> case 0, 2006 -> case 1, ..., 2024 -> case 19
-                int indice = donnees.annee - ANNEE_DEBUT; 
+        // un meme accident revient sur plusieurs lignes (1 ligne = 1 victime)
+        if (num_acc > 0 && num_acc < MAX_ID_ACCIDENT && stats[idx].accidents_vus[num_acc] == 0) {
+            stats[idx].accidents_vus[num_acc] = 1;
+            stats[idx].total_accidents++;
+        }
 
-                // id_accident est en texte ("00000012"), atoi le convertit en vrai entier (12)
-                int num_accident = atoi(donnees.id_accident); 
-
-                // Plusieurs victimes peuvent appartenir au meme accident :
-                // On verifie que num_accident ne sort pas du tableau ET que sa case vaut encore 0 (jamais vu)
-                if (num_accident > 0 && num_accident < MAX_ID_ACCIDENT && stats[indice].accidents_vus[num_accident] == 0) { 
-                    // On marque cet accident a 1 pour ne plus le recompter sur les prochaines victimes
-                    stats[indice].accidents_vus[num_accident] = 1; 
-                    stats[indice].total_accidents++; 
-                }
-
-                // Par contre, chaque ligne est une victime differente, donc on incremente toujours sa gravite
-                if (donnees.gravite == 1) {
-                    stats[indice].indemnes++;
-                } else if (donnees.gravite == 2) {
-                    stats[indice].tues++;
-                } else if (donnees.gravite == 3) {
-                    stats[indice].blesses_graves++;
-                } else if (donnees.gravite == 4) {
-                    stats[indice].blesses_legers++;
-                }
-            }
+        if (donnees.gravite == 1) {
+            stats[idx].indemnes++;
+        } else if (donnees.gravite == 2) {
+            stats[idx].tues++;
+        } else if (donnees.gravite == 3) {
+            stats[idx].blesses_graves++;
+        } else if (donnees.gravite == 4) {
+            stats[idx].blesses_legers++;
         }
     }
 
-    // Menu interactif : on initialise a -1 pour etre sur d'entrer dans la boucle while
     int annee_choisie = -1;
     while (annee_choisie != 0) {
-        printf("\nEntrez une annee entre 2005 et 2024 (ou 0 pour quitter) : ");
+        printf("\nAnnee (2005-2024, 0 pour quitter) : ");
         if (scanf("%d", &annee_choisie) != 1) {
             break;
         }
 
         if (annee_choisie == 0) {
-            printf("Fermeture du mode YEAR_DATA.\n");
-        } else if (annee_choisie >= ANNEE_DEBUT && annee_choisie <= ANNEE_FIN) {
-            // On recalcule l'indice de l'annee demandee pour afficher ses compteurs
-            int indice = annee_choisie - ANNEE_DEBUT;
-            printf("\n--- Statistiques %d ---\n", annee_choisie);
-            printf("Nombre total d'accidents : %d\n", stats[indice].total_accidents);
-            printf("Indemnes (1)             : %d\n", stats[indice].indemnes);
-            printf("Tues (2)                 : %d\n", stats[indice].tues);
-            printf("Blesses graves (3)       : %d\n", stats[indice].blesses_graves);
-            printf("Blesses legers (4)       : %d\n", stats[indice].blesses_legers);
+            break;
+        }
+        if (annee_choisie >= ANNEE_DEBUT && annee_choisie <= ANNEE_FIN) {
+            int idx = annee_choisie - ANNEE_DEBUT;
+            printf("\nAnnee %d\n", annee_choisie);
+            printf("Accidents      : %d\n", stats[idx].total_accidents);
+            printf("Indemnes       : %d\n", stats[idx].indemnes);
+            printf("Tues           : %d\n", stats[idx].tues);
+            printf("Blesses graves : %d\n", stats[idx].blesses_graves);
+            printf("Blesses legers : %d\n", stats[idx].blesses_legers);
         } else {
-            printf("Annee invalide (2005 a 2024 uniquement).\n");
+            printf("Annee hors bornes (2005 a 2024).\n");
         }
     }
 
-    // Nettoyage obligatoire : on rend chacun des 20 tableaux alloues avec calloc pour eviter toute fuite memoire
     for (int i = 0; i < NB_ANNEES; i++) {
         free(stats[i].accidents_vus);
     }
