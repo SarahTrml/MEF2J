@@ -36,7 +36,7 @@ int main(int argc, char *argv[]) {
     } else if (strcmp(mode, "AGE_DATA") == 0) {
         executer_mode_age(fichier);
     } else if (strcmp(mode, "CRASH_DATA") == 0) {
-        printf("Mode CRASH_DATA pas encore code.\n");
+        executer_mode_crash(fichier);
     } else {
         fprintf(stderr, "Erreur : mode '%s' inconnu.\n", mode);
         fclose(fichier);

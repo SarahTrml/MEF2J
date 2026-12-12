@@ -46,10 +46,37 @@ typedef struct MaillonAge {
     struct MaillonAge *suivant; // Pointeur vers le wagon de l'age suivant (ou NULL si fin de liste)
 } MaillonAge;
 
+
+// Une victime rattachee a un vehicule
+typedef struct MaillonVictime {
+    unsigned char type_usager;
+    unsigned char genre;
+    short age;
+    unsigned char gravite;
+    struct MaillonVictime *suivant;
+} MaillonVictime;
+
+// Un vehicule implique dans un accident
+typedef struct MaillonVehicule {
+    char id_vehicule[16];
+    short motif_trajet;
+    MaillonVictime *victimes;
+    struct MaillonVehicule *suivant;
+} MaillonVehicule;
+
+// Un noeud de l'AVL = un accident unique (cle = annee + id_accident)
+typedef struct NoeudAccident {
+    char cle[24];
+    int hauteur;
+    MaillonVehicule *vehicules;
+    struct NoeudAccident *gauche;
+    struct NoeudAccident *droit;
+} NoeudAccident;
+
 // Prototypes des fonctions partagees entre nos fichiers .c
 // const devant ligne = la fonction lit la chaine sans avoir le droit de la modifier
 int decouper_ligne_csv(const char *ligne, LigneAccident *donnees);
 void executer_mode_annee(FILE *fichier);
 void executer_mode_age(FILE *fichier);
-
+void executer_mode_crash(FILE *fichier);
 #endif

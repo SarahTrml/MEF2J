@@ -64,7 +64,9 @@ void executer_mode_annee(FILE *fichier) {
     int annee_choisie = -1;
     while (annee_choisie != 0) {
         printf("\nEntrez une annee entre 2005 et 2024 (ou 0 pour quitter) : ");
-        scanf("%d", &annee_choisie);
+        if (scanf("%d", &annee_choisie) != 1) {
+            break;
+        }
 
         if (annee_choisie == 0) {
             printf("Fermeture du mode YEAR_DATA.\n");
