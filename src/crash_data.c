@@ -1,17 +1,21 @@
 #include "crash_tech.h"
 
+// hauteur d'un noeud
 static int hauteur_noeud(NoeudAccident *n) {
     return (n == NULL) ? 0 : n->hauteur;
 }
 
+// plus grand des deux entiers
 static int max_deux(int a, int b) {
     return (a > b) ? a : b;
 }
 
+// recalcule hauteur d'un noeud a partir de ses fils
 static void maj_hauteur(NoeudAccident *n) {
     n->hauteur = 1 + max_deux(hauteur_noeud(n->gauche), hauteur_noeud(n->droit));
 }
 
+// rotation simple a droite pour reequilibrer l'AVL
 static NoeudAccident *rotation_droite(NoeudAccident *y) {
     NoeudAccident *x = y->gauche;
     NoeudAccident *milieu = x->droit;
@@ -19,11 +23,13 @@ static NoeudAccident *rotation_droite(NoeudAccident *y) {
     x->droit = y;
     y->gauche = milieu;
 
+    // y passe sous x donc y a jour en premier
     maj_hauteur(y);
     maj_hauteur(x);
     return x;
 }
 
+// rotation simple a gauche pour reequilibrer l'AVL
 static NoeudAccident *rotation_gauche(NoeudAccident *x) {
     NoeudAccident *y = x->droit;
     NoeudAccident *milieu = y->gauche;
@@ -36,6 +42,7 @@ static NoeudAccident *rotation_gauche(NoeudAccident *x) {
     return y;
 }
 
+// ajoute le vehicule + victime dans le noeud accident
 static void ajouter_victime_accident(NoeudAccident *acc, const LigneAccident *d) {
     MaillonVehicule *veh = acc->vehicules;
     while (veh != NULL && strcmp(veh->id_vehicule, d->id_vehicule) != 0) {
@@ -64,12 +71,17 @@ static void ajouter_victime_accident(NoeudAccident *acc, const LigneAccident *d)
     }
     vic->type_usager = (unsigned char)d->type_usager;
     vic->genre = (unsigned char)d->genre;
-    vic->age = (short)(d->annee - d->annee_naissance);
+    if (d->annee_naissance > 0 && d->annee >= d->annee_naissance && (d->annee - d->annee_naissance) <= 120) {
+        vic->age = (short)(d->annee - d->annee_naissance);
+    } else {
+        vic->age = -1;
+    }
     vic->gravite = (unsigned char)d->gravite;
     vic->suivant = veh->victimes;
     veh->victimes = vic;
 }
 
+// insere un accident dans l'AVL et equilibre l'arbre 
 static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const LigneAccident *d) {
     if (racine == NULL) {
         NoeudAccident *nouveau = malloc(sizeof(NoeudAccident));
@@ -116,6 +128,7 @@ static NoeudAccident *inserer_avl(NoeudAccident *racine, const char *cle, const 
     return racine;
 }
 
+// cherche un noeud dans l'AVL a partir de sa cle 
 static NoeudAccident *chercher_avl(NoeudAccident *racine, const char *cle) {
     while (racine != NULL) {
         int cmp = strcmp(cle, racine->cle);
@@ -127,6 +140,7 @@ static NoeudAccident *chercher_avl(NoeudAccident *racine, const char *cle) {
     return NULL;
 }
 
+// convertit le code du motif de trajet en txt
 static const char *texte_motif(int code) {
     if (code == 1) return "Domicile - travail";
     if (code == 2) return "Domicile - ecole";
@@ -137,6 +151,7 @@ static const char *texte_motif(int code) {
     return "Non renseigne";
 }
 
+// convertit le code du type d'usager en txt
 static const char *texte_type(int code) {
     if (code == 1) return "Conducteur";
     if (code == 2) return "Passager";
@@ -144,12 +159,14 @@ static const char *texte_type(int code) {
     return "Inconnu";
 }
 
+// convertit le code du genre en txt
 static const char *texte_genre(int code) {
     if (code == 1) return "Homme";
     if (code == 2) return "Femme";
     return "Non releve";
 }
 
+// convertit le code de gravite en txt
 static const char *texte_gravite(int code) {
     if (code == 1) return "Indemne";
     if (code == 2) return "Tue";
@@ -158,22 +175,31 @@ static const char *texte_gravite(int code) {
     return "Inconnue";
 }
 
+// affiche tous les vehicules + victimes d'un acc
 static void afficher_accident(NoeudAccident *acc) {
     printf("\n        Accident %s        \n", acc->cle);
     printf("        ____________________        \n\n");
     for (MaillonVehicule *v = acc->vehicules; v != NULL; v = v->suivant) {
         printf("  Vehicule %s - Trajet : %s\n", v->id_vehicule, texte_motif(v->motif_trajet));
         for (MaillonVictime *vic = v->victimes; vic != NULL; vic = vic->suivant) {
-            printf("    %s, %s, %d ans, %s\n",
-                   texte_type(vic->type_usager),
-                   texte_genre(vic->genre),
-                   vic->age,
-                   texte_gravite(vic->gravite));
+            if (vic->age >= 0) {
+                printf("    %s, %s, %d ans, %s\n",
+                       texte_type(vic->type_usager),
+                       texte_genre(vic->genre),
+                       vic->age,
+                       texte_gravite(vic->gravite));
+            } else {
+                printf("    %s, %s, age inconnu, %s\n",
+                       texte_type(vic->type_usager),
+                       texte_genre(vic->genre),
+                       texte_gravite(vic->gravite));
+            }
         }
         putchar('\n');
     }
 }
 
+// libere tout l'arbre AVL + les listes de vehicules et de victimes
 static void liberer_avl(NoeudAccident *racine) {
     if (racine == NULL) {
         return;
@@ -196,6 +222,7 @@ static void liberer_avl(NoeudAccident *racine) {
     free(racine);
 }
 
+// construit l'AVL depuis le CSV et permet de rechercher des accidents
 void executer_mode_crash(FILE *fichier) {
     char ligne[TAILLE_MAX_LIGNE];
     char cle[24];
@@ -204,6 +231,9 @@ void executer_mode_crash(FILE *fichier) {
 
     while (fgets(ligne, TAILLE_MAX_LIGNE, fichier) != NULL) {
         if (decouper_ligne_csv(ligne, &d)) {
+            if (d.annee < ANNEE_DEBUT || d.annee > ANNEE_FIN) {
+                continue;
+            }
             snprintf(cle, sizeof(cle), "%d%s", d.annee, d.id_accident);
             racine = inserer_avl(racine, cle, &d);
         }
