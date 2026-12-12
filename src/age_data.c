@@ -1,10 +1,11 @@
 #include "crash_tech.h"
 
+// ajoute une victime au bon age dans la liste chainee triee
 MaillonAge *ajouter_victime_age(MaillonAge *tete, int age, int type_usager, int genre) {
-    if (type_usager < 1 || type_usager > 3 || genre < 1 || genre > 2) {
-        return tete;
-    }
+    int t = (type_usager >= 1 && type_usager <= 3) ? type_usager : 0;
+    int g = (genre >= 1 && genre <= 2) ? genre : 0;
 
+    // Si liste vide ou age plus petit
     if (tete == NULL || age < tete->age) {
         MaillonAge *nouveau = calloc(1, sizeof(MaillonAge));
         if (nouveau == NULL) {
@@ -12,7 +13,7 @@ MaillonAge *ajouter_victime_age(MaillonAge *tete, int age, int type_usager, int 
             exit(EXIT_FAILURE);
         }
         nouveau->age = age;
-        nouveau->compteurs[type_usager][genre] = 1;
+        nouveau->compteurs[t][g] = 1;
         nouveau->suivant = tete;
         return nouveau;
     }
@@ -23,7 +24,7 @@ MaillonAge *ajouter_victime_age(MaillonAge *tete, int age, int type_usager, int 
     }
 
     if (courant->age == age) {
-        courant->compteurs[type_usager][genre]++;
+        courant->compteurs[t][g]++;
         return tete;
     }
 
@@ -33,17 +34,18 @@ MaillonAge *ajouter_victime_age(MaillonAge *tete, int age, int type_usager, int 
         exit(EXIT_FAILURE);
     }
     nouveau->age = age;
-    nouveau->compteurs[type_usager][genre] = 1;
+    nouveau->compteurs[t][g] = 1;
     nouveau->suivant = courant->suivant;
     courant->suivant = nouveau;
     return tete;
 }
 
+// compte le nombre de victimes d'un age avec les filtres choisis
 int compter_victimes_maillon(MaillonAge *m, int filtre_type, int filtre_genre) {
     int total = 0;
 
-    for (int t = 1; t <= 3; t++) {
-        for (int g = 1; g <= 2; g++) {
+    for (int t = 0; t <= 3; t++) {
+        for (int g = 0; g <= 2; g++) {
             if ((filtre_type == 0 || filtre_type == t) &&
                 (filtre_genre == 0 || filtre_genre == g)) {
                 total += m->compteurs[t][g];
@@ -53,6 +55,7 @@ int compter_victimes_maillon(MaillonAge *m, int filtre_type, int filtre_genre) {
     return total;
 }
 
+// affiche la pyramide des ages en % avec des #
 void afficher_pyramide_ages(MaillonAge *tete, int filtre_type, int filtre_genre) {
     long total = 0;
     for (MaillonAge *c = tete; c != NULL; c = c->suivant) {
@@ -83,6 +86,7 @@ void afficher_pyramide_ages(MaillonAge *tete, int filtre_type, int filtre_genre)
     }
 }
 
+// libere toute la liste chainee des ages
 void liberer_liste_ages(MaillonAge *tete) {
     MaillonAge *courant = tete;
     while (courant != NULL) {
@@ -92,6 +96,7 @@ void liberer_liste_ages(MaillonAge *tete) {
     }
 }
 
+// lit le CSV + remplit la liste des ages + lance le menu AGE_DATA
 void executer_mode_age(FILE *fichier) {
     char ligne[TAILLE_MAX_LIGNE];
     LigneAccident d;
@@ -99,6 +104,9 @@ void executer_mode_age(FILE *fichier) {
 
     while (fgets(ligne, sizeof(ligne), fichier) != NULL) {
         if (decouper_ligne_csv(ligne, &d)) {
+            if (d.annee < ANNEE_DEBUT || d.annee > ANNEE_FIN || d.annee_naissance <= 0) {
+                continue;
+            }
             int age = d.annee - d.annee_naissance;
             if (age >= 0 && age <= 120) {
                 tete = ajouter_victime_age(tete, age, d.type_usager, d.genre);
