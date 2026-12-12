@@ -12,6 +12,7 @@ annee;id_accident;id_vehicule;emplacement;type_usager;gravite;genre;annee_naissa
 
 Compilation :
 make
+
 make clean
 
 Execution :
