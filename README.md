@@ -44,7 +44,5 @@ Une fois le programme compilé, lancez-le en tapant dans le terminal avec le mod
     ./crashTech YEAR_DATA data/cy_crash_tech_big_shuffled.csv
     ./crashTech AGE_DATA data/cy_crash_tech_big_shuffled.csv
     ./crashTech CRASH_DATA data/cy_crash_tech_big_shuffled.csv
-```[cite: 4]
 
-```bash
-git add README.md && git commit -m "README format final" && git push
+
